@@ -1,0 +1,19 @@
+# EKS production-like overlay. This does not make a single-node lab highly available.
+# Set image repositories to ECR URIs and inject passwords through an external secret manager.
+frontend:
+  service:
+    type: ClusterIP
+  replicas: 3
+backend:
+  replicas: 3
+mysql:
+  enabled: false # Use managed RDS instead of running MySQL inside this cluster.
+  externalHost: "REPLACE_WITH_RDS_ENDPOINT"
+ingress:
+  enabled: true
+  className: nginx
+  host: bakery.example.com # Replace with a DNS name you control.
+hpa:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 8

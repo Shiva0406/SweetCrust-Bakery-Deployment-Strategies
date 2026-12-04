@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-backend
+  labels: {{- include "sweetcrust.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.backend.replicas }}
+  # Strategy values come from the selected Helm environment file.
+  strategy:
+    type: {{ .Values.backend.strategy.type }}
+    {{ if eq .Values.backend.strategy.type "RollingUpdate" }}
+    rollingUpdate:
+      maxSurge: {{ .Values.backend.strategy.maxSurge }}
+      maxUnavailable: {{ .Values.backend.strategy.maxUnavailable }}
+    {{ end }}
+  selector:
+    matchLabels: { app: {{ .Release.Name }}-backend }
+  template:
+    metadata:
+      labels: { app: {{ .Release.Name }}-backend }
+    spec:
+      containers:
+        - name: api
+          image: {{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}
+          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+          ports: [{ name: http, containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: {{ .Release.Name }}-config }
+            - secretRef: { name: {{ .Release.Name }}-secret }
+          readinessProbe: { httpGet: { path: /api/ready, port: http }, initialDelaySeconds: 10, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /api/health, port: http }, initialDelaySeconds: 20, periodSeconds: 10 }
+          resources: {{- toYaml .Values.backend.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-backend
+  labels: {{- include "sweetcrust.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector: { app: {{ .Release.Name }}-backend }
+  ports: [{ name: http, port: {{ .Values.backend.service.port }}, targetPort: 8000 }]

@@ -1,0 +1,41 @@
+# Requires ingress-nginx. The stable Ingress serves normal traffic.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bakery-stable
+  namespace: bakery-strategy
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: bakery.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bakery-live
+                port: { number: 80 }
+---
+# ingress-nginx interprets this as a 10% canary traffic weight.
+# Increase weight in controlled steps (10 -> 25 -> 50 -> 100) after checks.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bakery-canary
+  namespace: bakery-strategy
+  annotations:
+    nginx.ingress.kubernetes.io/canary: "true"
+    nginx.ingress.kubernetes.io/canary-weight: "10"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: bakery.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bakery-green-test
+                port: { number: 80 }

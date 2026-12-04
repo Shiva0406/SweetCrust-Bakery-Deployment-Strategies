@@ -1,0 +1,6 @@
+# Production-like exercise only. Kind on one EC2 host is not production HA.
+frontend: { replicas: 3, image: { repository: sweetcrust-frontend, tag: "1.0.0", pullPolicy: IfNotPresent }, service: { type: NodePort, port: 80, nodePort: 30082 }, resources: { requests: { cpu: 200m, memory: 128Mi }, limits: { cpu: 500m, memory: 256Mi } } }
+backend: { replicas: 3, image: { repository: sweetcrust-backend, tag: "1.0.0", pullPolicy: IfNotPresent }, resources: { requests: { cpu: 300m, memory: 256Mi }, limits: { cpu: 800m, memory: 512Mi } } }
+mysql: { enabled: true, storage: 8Gi, password: prod_change_me, rootPassword: prod_root_change_me, resources: { requests: { cpu: 500m, memory: 512Mi }, limits: { cpu: 1, memory: 1Gi } } }
+hpa: { enabled: true, minReplicas: 3, maxReplicas: 8, targetCPUUtilizationPercentage: 65 }
+ingress: { enabled: false }

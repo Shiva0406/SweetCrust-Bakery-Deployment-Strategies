@@ -1,0 +1,5 @@
+# Helm override: Recreate stops old Pods before starting new Pods; downtime is expected.
+frontend:
+  strategy: { type: Recreate }
+backend:
+  strategy: { type: Recreate }

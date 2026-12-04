@@ -1,0 +1,59 @@
+# Blue is the currently serving release. Green is deployed and tested separately.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bakery-blue
+  namespace: bakery-strategy
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: bakery-web, track: blue }
+  template:
+    metadata:
+      labels: { app: bakery-web, track: blue }
+    spec:
+      containers:
+        - name: web
+          image: sweetcrust-frontend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 80 }]
+---
+# Green is the candidate. Use a different, tested image tag in a real release.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bakery-green
+  namespace: bakery-strategy
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: bakery-web, track: green }
+  template:
+    metadata:
+      labels: { app: bakery-web, track: green }
+    spec:
+      containers:
+        - name: web
+          image: sweetcrust-frontend:2.0.0 # Candidate version; build/tag a real v2 for meaningful tests.
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 80 }]
+---
+# The Service selector is the traffic switch: blue -> green is a one-line change.
+apiVersion: v1
+kind: Service
+metadata:
+  name: bakery-live
+  namespace: bakery-strategy
+spec:
+  selector: { app: bakery-web, track: blue }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+# Test the green release directly without sending customer traffic to it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: bakery-green-test
+  namespace: bakery-strategy
+spec:
+  selector: { app: bakery-web, track: green }
+  ports: [{ name: http, port: 80, targetPort: http }]

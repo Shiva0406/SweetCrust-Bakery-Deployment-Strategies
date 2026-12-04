@@ -1,0 +1,23 @@
+# A/B test: requests carrying X-Bakery-Variant: experiment go to Green.
+# Other requests continue to the stable Blue service.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bakery-ab-test
+  namespace: bakery-strategy
+  annotations:
+    nginx.ingress.kubernetes.io/canary: "true"
+    nginx.ingress.kubernetes.io/canary-by-header: "X-Bakery-Variant"
+    nginx.ingress.kubernetes.io/canary-by-header-value: "experiment"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: bakery.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bakery-green-test
+                port: { number: 80 }

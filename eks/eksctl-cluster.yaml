@@ -1,0 +1,15 @@
+# Example EKS cluster for learning. Review region, instance size and cost before creating.
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: sweetcrust-eks
+  region: ap-south-1 # Mumbai; change if you prefer another AWS region.
+  version: "1.34"
+managedNodeGroups:
+  - name: bakery-workers
+    instanceType: t3.medium
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 4
+    volumeSize: 30
+    privateNetworking: false # Simplifies the lab; use private nodes for production.

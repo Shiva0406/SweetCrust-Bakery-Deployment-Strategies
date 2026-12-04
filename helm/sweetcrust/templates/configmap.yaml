@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  labels: {{- include "sweetcrust.labels" . | nindent 4 }}
+data:
+  # Use the in-cluster StatefulSet by default, or an external DB host when MySQL is disabled.
+  MYSQL_HOST: {{ if .Values.mysql.enabled }}{{ printf "%s-mysql" .Release.Name | quote }}{{ else }}{{ .Values.mysql.externalHost | quote }}{{ end }}
+  MYSQL_PORT: "3306"
+  MYSQL_DATABASE: {{ .Values.mysql.database | quote }}
+  MYSQL_USER: {{ .Values.mysql.user | quote }}

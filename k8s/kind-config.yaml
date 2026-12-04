@@ -1,0 +1,16 @@
+# Kind node port mappings let the EC2 host reach the NodePort via port 8080.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: sweetcrust
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8080
+        protocol: TCP
+      - containerPort: 30081
+        hostPort: 8081
+        protocol: TCP
+      - containerPort: 30082
+        hostPort: 8082
+        protocol: TCP

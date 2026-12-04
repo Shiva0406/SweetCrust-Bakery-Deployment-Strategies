@@ -1,0 +1,28 @@
+# ArgoCD multi-source app: chart from this repository, environment values from its root.
+# Replace YOUR_GITHUB_USER with your GitHub username and ensure the repo is accessible to ArgoCD.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sweetcrust-dev
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/YOUR_GITHUB_USER/sweetcrust-bakery.git
+      targetRevision: main
+      path: helm/sweetcrust
+      helm:
+        valueFiles:
+          - $values/environments/dev/values.yaml
+    - repoURL: https://github.com/YOUR_GITHUB_USER/sweetcrust-bakery.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: bakery-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

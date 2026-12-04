@@ -1,0 +1,24 @@
+# Recreate terminates every old Pod before creating new Pods. Expect downtime.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sweetcrust-api
+  namespace: bakery-strategy
+spec:
+  replicas: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: sweetcrust-api }
+  template:
+    metadata:
+      labels: { app: sweetcrust-api, version: v2 }
+    spec:
+      containers:
+        - name: api
+          image: sweetcrust-backend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 8000 }]
+          readinessProbe:
+            httpGet: { path: /api/ready, port: http }
+            initialDelaySeconds: 5

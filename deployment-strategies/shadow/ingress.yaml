@@ -1,0 +1,23 @@
+# Shadow requests are mirrored to the candidate Service. Its response is ignored;
+# customers still receive the response from the primary upstream.
+# Requires an ingress-nginx version supporting mirror annotations.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bakery-shadow
+  namespace: bakery-strategy
+  annotations:
+    nginx.ingress.kubernetes.io/mirror-target: "http://bakery-green-test.bakery-strategy.svc.cluster.local:80$request_uri"
+    nginx.ingress.kubernetes.io/mirror-request-body: "off"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: bakery.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bakery-live
+                port: { number: 80 }

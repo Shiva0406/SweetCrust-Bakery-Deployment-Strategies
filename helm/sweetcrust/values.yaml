@@ -1,0 +1,39 @@
+# Defaults are suitable for a local dev cluster. Environment overlays override them.
+nameOverride: ""
+namespace: bakery
+frontend:
+  image: { repository: sweetcrust-frontend, tag: "1.0.0", pullPolicy: IfNotPresent }
+  replicas: 1
+  # Kubernetes strategy for this Deployment: RollingUpdate or Recreate.
+  strategy: { type: RollingUpdate, maxSurge: 1, maxUnavailable: 0 }
+  service: { type: NodePort, port: 80, nodePort: 30080 }
+  resources: { requests: { cpu: 100m, memory: 64Mi }, limits: { cpu: 300m, memory: 128Mi } }
+backend:
+  image: { repository: sweetcrust-backend, tag: "1.0.0", pullPolicy: IfNotPresent }
+  replicas: 1
+  # Kubernetes strategy for this Deployment: RollingUpdate or Recreate.
+  strategy: { type: RollingUpdate, maxSurge: 1, maxUnavailable: 0 }
+  service: { port: 8000 }
+  resources: { requests: { cpu: 150m, memory: 128Mi }, limits: { cpu: 500m, memory: 256Mi } }
+  corsOrigins: "*"
+mysql:
+  enabled: true
+  image: { repository: mysql, tag: "8.0", pullPolicy: IfNotPresent }
+  database: sweetcrust
+  externalHost: "" # Set this when mysql.enabled=false (for example, an RDS endpoint).
+  user: bakery
+  # Override via env overlay or external secret; do not commit production secrets.
+  password: bakery_dev_password
+  rootPassword: root_dev_password
+  storage: 2Gi
+  resources: { requests: { cpu: 200m, memory: 256Mi }, limits: { cpu: 700m, memory: 512Mi } }
+ingress:
+  enabled: false
+  className: nginx
+  host: bakery.local
+  annotations: {}
+hpa:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70

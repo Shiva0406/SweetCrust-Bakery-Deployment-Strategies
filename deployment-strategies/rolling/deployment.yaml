@@ -1,0 +1,41 @@
+# RollingUpdate replaces old Pods gradually. maxSurge allows temporary extra Pods;
+# maxUnavailable=0 asks Kubernetes to keep the desired number available.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sweetcrust-api
+  namespace: bakery-strategy
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1          # At most one extra Pod above replicas during rollout.
+      maxUnavailable: 0    # Do not intentionally take a desired Pod offline.
+  selector:
+    matchLabels: { app: sweetcrust-api }
+  template:
+    metadata:
+      labels: { app: sweetcrust-api, version: v1 }
+    spec:
+      containers:
+        - name: api
+          image: sweetcrust-backend:1.0.0 # Replace with your image tag for each release.
+          imagePullPolicy: IfNotPresent
+          ports: [{ name: http, containerPort: 8000 }]
+          readinessProbe:
+            httpGet: { path: /api/ready, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sweetcrust-api
+  namespace: bakery-strategy
+spec:
+  selector: { app: sweetcrust-api } # Selects all rollout versions.
+  ports: [{ name: http, port: 8000, targetPort: http }]

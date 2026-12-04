@@ -1,0 +1,49 @@
+{{- if .Values.mysql.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-mysql
+  labels: {{- include "sweetcrust.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector: { app: {{ .Release.Name }}-mysql }
+  ports: [{ name: mysql, port: 3306, targetPort: 3306 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-mysql
+  labels: {{- include "sweetcrust.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ .Release.Name }}-mysql
+  replicas: 1
+  selector:
+    matchLabels: { app: {{ .Release.Name }}-mysql }
+  template:
+    metadata:
+      labels: { app: {{ .Release.Name }}-mysql }
+    spec:
+      containers:
+        - name: mysql
+          image: {{ .Values.mysql.image.repository }}:{{ .Values.mysql.image.tag }}
+          imagePullPolicy: {{ .Values.mysql.image.pullPolicy }}
+          ports: [{ name: mysql, containerPort: 3306 }]
+          env:
+            - name: MYSQL_DATABASE
+              value: {{ .Values.mysql.database | quote }}
+            - name: MYSQL_USER
+              value: {{ .Values.mysql.user | quote }}
+            - name: MYSQL_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ .Release.Name }}-secret, key: MYSQL_PASSWORD } }
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ .Release.Name }}-secret, key: MYSQL_ROOT_PASSWORD } }
+          readinessProbe: { exec: { command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -uroot -p$MYSQL_ROOT_PASSWORD"] }, initialDelaySeconds: 20, periodSeconds: 10 }
+          livenessProbe: { exec: { command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -uroot -p$MYSQL_ROOT_PASSWORD"] }, initialDelaySeconds: 40, periodSeconds: 15 }
+          resources: {{- toYaml .Values.mysql.resources | nindent 12 }}
+          volumeMounts: [{ name: mysql-data, mountPath: /var/lib/mysql }]
+  volumeClaimTemplates:
+    - metadata: { name: mysql-data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: {{ .Values.mysql.storage }} } }
+{{- end }}
