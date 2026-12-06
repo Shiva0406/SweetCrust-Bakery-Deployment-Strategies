@@ -2,7 +2,7 @@
 
 A classic bakery storefront (React/Vite), FastAPI API, and MySQL. Deployable to a Kind cluster on Linux EC2 with Helm; ArgoCD manages environment releases.
 
-## Project tree
+## Project tree 
 ```text
 sweetcrust-bakery/
 ├── frontend/                 # React storefront, Nginx container
