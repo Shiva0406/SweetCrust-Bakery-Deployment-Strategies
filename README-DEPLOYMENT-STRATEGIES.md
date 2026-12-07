@@ -35,7 +35,7 @@ kind version
 helm version
 ```
 
-### 2. Create cluster and load images
+### 2. Create cluster and load images 
 
 Run from the repository root:
 
