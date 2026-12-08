@@ -1,6 +1,6 @@
 # SweetCrust on Amazon EKS
 
-> EKS, EC2 worker nodes, ECR, LoadBalancer services and persistent EBS volumes can incur AWS charges.Delete the lab cluster when finished.
+> EKS, EC2 worker nodes, ECR, LoadBalancer services and persistent EBS volumes can incur AWS charges.Delete the lab cluster when finished. 
 
 ## 1. Prerequisites
 
