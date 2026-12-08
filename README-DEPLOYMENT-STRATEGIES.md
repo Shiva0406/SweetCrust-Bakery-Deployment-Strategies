@@ -123,7 +123,7 @@ kubectl port-forward -n ingress-nginx svc/ingress-nginx-controller 8088:80
 
 From your laptop, run `ssh -L 8088:127.0.0.1:8088 <user>@<EC2_PUBLIC_IP>` and use `http://bakery.local:8088` after adding `127.0.0.1 bakery.local` to your laptop hosts file. Keep the port-forward process running.
 
-Apply blue/green workloads first, then one routing lab at a time:
+Apply blue/green workloads first, then one routing lab at a time: 
 
 ```bash
 kubectl apply -f deployment-strategies/blue-green/deployments.yaml
